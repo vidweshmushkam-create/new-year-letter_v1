@@ -1,0 +1,6 @@
+Place your two FULL MP3 files in this folder with these exact filenames:
+
+1. spring-day.mp3
+2. life-goes-on-instrumental.mp3
+
+The app starts Spring Day at 00:53.56, syncs directly to the audio clock using your exact LRC timestamps, and crossfades into the Life Goes On instrumental when Suniti taps the wax seal.

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Letter from 2026 — For Suniti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Atmospheric Winter Night Canvas -->
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Floating Audio Controls (Top Right) -->
+  <div id="audio-hud" class="audio-hud hidden" aria-live="polite">
+    <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span id="track-label" class="track-label">Spring Day</span>
+    <button id="mute-btn" class="hud-btn" type="button" aria-label="Toggle mute">
+      <svg id="icon-sound-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- STAGE 1: INTRO / TAP TO RECEIVE -->
+  <section id="stage-intro" class="stage active">
+    <div class="intro-card">
+      <div class="intro-glow" aria-hidden="true"></div>
+      <p class="postmark-pill">Hyderabad &bull; 31 Dec 2026</p>
+      <h1 class="intro-title">A delivery from 2026</h1>
+      <p class="intro-subtitle">Best experienced with your sound on.</p>
+      <button id="start-btn" class="primary-btn" type="button">
+        <span>Tap to receive</span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"></path>
+          <path d="m12 5 7 7-7 7"></path>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- STAGE 2: BILLOTA'S DELIVERY & SYNCED LYRICS -->
+  <section id="stage-delivery" class="stage hidden" aria-label="Billota delivering your letter">
+    <div class="lyric-stage">
+      <p id="lyric-main" class="lyric-main">&nbsp;</p>
+      <p id="lyric-sub" class="lyric-sub">&nbsp;</p>
+      <div class="lyric-progress-track" aria-hidden="true">
+        <div id="lyric-progress-fill" class="lyric-progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Ground Horizon & Billota Scene -->
+    <div class="scene-viewport">
+      <div class="horizon-glow"></div>
+      <div class="snow-ground"></div>
+
+      <!-- Billota Carrier Wrapper (translates across screen smoothly) -->
+      <div id="billota-carrier" class="billota-carrier">
+        <!-- Soft Ground Shadow -->
+        <div class="billota-shadow"></div>
+
+        <!-- Floating Arrival Heart -->
+        <div id="arrival-heart" class="arrival-heart" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="#f6a6b2">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+
+        <!-- Billota SVG (Anatomically unified, hinged strictly at hip/shoulder sockets) -->
+        <svg id="billota-svg" class="billota-svg walking" viewBox="0 0 260 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Billota the grey cat carrying a letter">
+          <defs>
+            <linearGradient id="furGrey" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a2a9ba"/>
+              <stop offset="100%" stop-color="#7c8496"/>
+            </linearGradient>
+            <linearGradient id="furShadow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#737b8d"/>
+              <stop offset="100%" stop-color="#5d6475"/>
+            </linearGradient>
+            <linearGradient id="bellyCream" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#eceff4"/>
+            </linearGradient>
+            <linearGradient id="pawBlack" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#373c47"/>
+              <stop offset="100%" stop-color="#1f232b"/>
+            </linearGradient>
+            <linearGradient id="envelopePaper" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fffdf8"/>
+              <stop offset="100%" stop-color="#efe6d5"/>
+            </linearGradient>
+          </defs>
+
+          <g class="cat-body-group">
+            <!-- BACK TAIL -->
+            <g class="cat-tail">
+              <path d="M 64 114 C 34 110, 18 90, 26 68 C 30 58, 42 58, 43 68 C 44 82, 50 96, 68 102"
+                    fill="none" stroke="url(#furGrey)" stroke-width="15" stroke-linecap="round"/>
+              <path d="M 27 72 C 25 65, 29 59, 36 60"
+                    fill="none" stroke="#2c313b" stroke-width="7" stroke-linecap="round"/>
+            </g>
+
+            <!-- FAR LEGS -->
+            <g class="leg leg-back-far">
+              <path d="M 78 124 L 74 156 C 74 162, 82 165, 88 164 C 94 163, 96 158, 95 152 L 95 124 Z" fill="url(#furShadow)"/>
+              <ellipse cx="86" cy="160" rx="11" ry="6.5" fill="#1e222a"/>
+            </g>
+
+            <g class="leg leg-front-far">
+              <path d="M 140 124 L 138 156 C 138 162, 146 165, 152 164 C 158 163, 160 158, 159 152 L 158 124 Z" fill="url(#furShadow)"/>
+              <ellipse cx="150" cy="160" rx="11" ry="6.5" fill="#1e222a"/>
+            </g>
+
+            <!-- TORSO -->
+            <ellipse cx="116" cy="112" rx="58" ry="37" fill="url(#furGrey)"/>
+            <path d="M 72 128 C 86 150, 146 150, 164 126 C 154 114, 134 112, 116 112 C 98 112, 82 116, 72 128 Z" fill="url(#bellyCream)"/>
+            <path d="M 96 78 C 98 89, 102 96, 106 96" fill="none" stroke="#646c7e" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+            <path d="M 114 75 C 116 86, 120 93, 124 93" fill="none" stroke="#646c7e" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+            <path d="M 132 78 C 133 88, 137 94, 140 94" fill="none" stroke="#646c7e" stroke-width="4.5" stroke-linecap="round" opacity="0.55"/>
+
+            <!-- NEAR LEGS -->
+            <g class="leg leg-back-near">
+              <path d="M 68 122 C 66 136, 68 150, 69 157 C 70 163, 77 166, 84 165 C 91 164, 94 159, 92 152 L 90 122 Z" fill="url(#furGrey)"/>
+              <ellipse cx="81" cy="161" rx="12" ry="7" fill="url(#pawBlack)"/>
+            </g>
+
+            <g class="leg leg-front-near">
+              <path d="M 129 122 C 128 136, 129 150, 130 157 C 131 163, 138 166, 145 165 C 152 164, 155 159, 153 152 L 151 122 Z" fill="url(#furGrey)"/>
+              <ellipse cx="142" cy="161" rx="12" ry="7" fill="url(#pawBlack)"/>
+            </g>
+
+            <!-- HEAD GROUP -->
+            <g class="cat-head">
+              <path d="M 188 64 L 198 30 C 200 25, 207 26, 209 32 L 214 66 Z" fill="#7c8496"/>
+              <path d="M 193 58 L 199 37 C 200 34, 204 34, 205 38 L 208 59 Z" fill="#e8b8c2"/>
+
+              <path d="M 146 66 L 152 32 C 154 26, 162 25, 165 31 L 178 60 Z" fill="url(#furGrey)"/>
+              <path d="M 152 59 L 156 38 C 157 35, 161 34, 163 38 L 170 57 Z" fill="#f3c1cc"/>
+
+              <ellipse cx="176" cy="84" rx="44" ry="37" fill="url(#furGrey)"/>
+
+              <path d="M 176 48 L 176 62" stroke="#646c7e" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+              <path d="M 164 51 L 168 62" stroke="#646c7e" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+              <path d="M 188 51 L 184 62" stroke="#646c7e" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+
+              <ellipse cx="187" cy="95" rx="22" ry="15" fill="url(#bellyCream)"/>
+
+              <ellipse cx="163" cy="92" rx="7" ry="4" fill="#f2b5c2" opacity="0.55"/>
+              <ellipse cx="209" cy="92" rx="6.5" ry="3.8" fill="#f2b5c2" opacity="0.55"/>
+
+              <g class="cat-eyes">
+                <ellipse cx="167" cy="80" rx="5.2" ry="6" fill="#1e222a"/>
+                <circle cx="168.8" cy="77.8" r="2.1" fill="#ffffff"/>
+                <circle cx="165.4" cy="82.1" r="0.9" fill="#ffffff" opacity="0.8"/>
+
+                <ellipse cx="201" cy="80" rx="5.2" ry="6" fill="#1e222a"/>
+                <circle cx="202.8" cy="77.8" r="2.1" fill="#ffffff"/>
+                <circle cx="199.4" cy="82.1" r="0.9" fill="#ffffff" opacity="0.8"/>
+              </g>
+
+              <path d="M 184 89 L 194 89 C 194.5 92.5, 191.5 95.5, 189 95.5 C 186.5 95.5, 183.5 92.5, 184 89 Z" fill="#f29cb0"/>
+
+              <path d="M 189 95.5 C 188 100, 184 101.5, 180 99.5" fill="none" stroke="#4f5666" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M 189 95.5 C 190 100, 194 101.5, 197.5 99.5" fill="none" stroke="#4f5666" stroke-width="1.8" stroke-linecap="round"/>
+
+              <g stroke="#dce1ec" stroke-width="1.5" stroke-linecap="round" opacity="0.9">
+                <line x1="158" y1="90" x2="142" y2="87"/>
+                <line x1="158" y1="95" x2="141" y2="96"/>
+                <line x1="210" y1="90" x2="226" y2="87"/>
+                <line x1="210" y1="95" x2="227" y2="96"/>
+              </g>
+
+              <g id="carried-envelope" class="carried-envelope" transform="translate(182, 98) rotate(-8)">
+                <rect x="0" y="0" width="42" height="28" rx="3" fill="url(#envelopePaper)" stroke="#d8ccb6" stroke-width="1.2"/>
+                <path d="M 0 2 L 21 16 L 42 2" fill="none" stroke="#cbbba0" stroke-width="1.2"/>
+                <circle cx="21" cy="15" r="4.5" fill="#b83b4a"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+
+        <!-- Delivered Interactive Wax-Sealed Envelope -->
+        <button id="delivered-envelope-btn" class="delivered-envelope-btn hidden" type="button" aria-label="Open your letter from Vidwesh">
+          <div class="envelope-visual">
+            <div class="env-back"></div>
+            <div class="env-flap"></div>
+            <div class="env-front"></div>
+            <div class="wax-seal">
+              <span>S</span>
+            </div>
+          </div>
+          <span class="tap-hint">Tap the seal to open</span>
+        </button>
+      </div>
+    </div>
+
+    <button id="skip-btn" class="skip-btn" type="button">Skip to envelope &rarr;</button>
+  </section>
+
+  <!-- STAGE 3: THE LETTER -->
+  <main id="stage-letter" class="stage hidden" aria-label="Your New Year letter">
+    <article class="letter-paper">
+      <header class="letter-header">
+        <div class="letter-meta">
+          <span class="meta-label">From: Vidwesh</span>
+          <span class="meta-dot">&bull;</span>
+          <span class="meta-label">31 December 2026</span>
+        </div>
+        <div class="airmail-stamp">
+          <span>HYDERABAD</span>
+          <strong>2026 &rarr; 2027</strong>
+        </div>
+      </header>
+
+      <h2 class="letter-greeting">Dear Suniti,</h2>
+
+      <div class="letter-body">
+        <p>Today, I just sat down and rewinded the whole year in my head. It's crazyy how much has happened this year. I'd say 2026 is one of the most memorable years for me. Ofc the main reason is you being part of it.</p>
+
+        <p>Yes, I want you to know that, you are one of the coolest ppl I've met this year. And I'm very glad that we've gotten this close. Omgg, I've never imagined I'd get this close with you, like if I look back at sem 1, time when I barely knew you, it feels crazyy, like how unexpected this thing was.</p>
+
+        <p>Like seriously, from all the random late-night talks, study sessions (sometimes barely making any progress and getting distracted together), to some heavier moments where you had my back, you've genuinely made this beautiful, meaningful, and lighter.</p>
+
+        <p>And the important thing, I really love how you've handled everything you had on your plate bravely this year, and I'm very proud of youu for that... And I'm also very glad that, I've made you feel comfortable enough to open up abt stuff that has been bothering you which you've been keeping to yourself. I rlly appreciate you for that, ik how much it takes to put those things into words. And I want you to do it more often without hesitating, I'm always here to listen.</p>
+
+        <p>And yeahh, I finally want to say that I'm very very very glad that I've got to meet you this year, and thank you soo much for putting up with my yapping, bullshitting and making this year unforgettable.</p>
+
+        <p class="letter-closer">Love you 1/0 <span class="math-note">(not undefined ; - ) )</span>.</p>
+        <p>Wishing you the absolute best year ahead. Happy New Year ra...</p>
+      </div>
+
+      <footer class="letter-footer">
+        <p class="signature">— Vidwesh</p>
+        <button id="replay-btn" class="ghost-btn" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          <span>Replay Billota's delivery</span>
+        </button>
+      </footer>
+    </article>
+  </main>
+
+  <!-- Audio Elements -->
+  <audio id="audio-spring-day" preload="auto" src="assets/audio/spring-day.mp3"></audio>
+  <audio id="audio-life-goes-on" preload="auto" loop src="assets/audio/life-goes-on-instrumental.mp3"></audio>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

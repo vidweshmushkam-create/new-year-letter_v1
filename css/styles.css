@@ -1,0 +1,525 @@
+/* ==========================================================================
+   A Letter from 2026 — For Suniti (Studio Edition v2)
+   Winter Night Sky, Synced Lyric Stage & Warm Heirloom Parchment
+   ========================================================================== */
+
+:root {
+  --bg-top: #0d1324;
+  --bg-mid: #1a2442;
+  --bg-horizon: #394469;
+  --accent-blush: #f6b6c2;
+  --accent-gold: #e9d2a6;
+  --seal-crimson: #9e2a3b;
+  --seal-crimson-bright: #c43b4e;
+  --paper-cream: #fcf7ee;
+  --paper-edge: #e9dcc6;
+  --ink-primary: #2a2421;
+  --ink-muted: #6c6158;
+  --text-light: #f4f1ea;
+  --text-soft: rgba(244, 241, 234, 0.72);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 56%, var(--bg-horizon) 100%);
+  color: var(--text-light);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#sky-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Top-Right Floating Audio HUD with Live Equalizer Bars
+   ========================================================================== */
+.audio-hud {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 14px;
+  border-radius: 999px;
+  background: rgba(13, 19, 36, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.eq-bars i {
+  display: block;
+  width: 2.5px;
+  background: var(--accent-blush);
+  border-radius: 2px;
+  animation: eqBounce 1.1s ease-in-out infinite;
+}
+
+.eq-bars i:nth-child(1) { height: 6px; animation-delay: 0s; }
+.eq-bars i:nth-child(2) { height: 11px; animation-delay: 0.2s; }
+.eq-bars i:nth-child(3) { height: 8px; animation-delay: 0.4s; }
+
+.audio-hud.muted .eq-bars i {
+  animation: none;
+  height: 3px;
+  opacity: 0.45;
+}
+
+@keyframes eqBounce {
+  0%, 100% { transform: scaleY(0.4); }
+  50% { transform: scaleY(1); }
+}
+
+.track-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.hud-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-light);
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.hud-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: scale(1.06);
+}
+
+/* ==========================================================================
+   Stages Layout
+   ========================================================================== */
+.stage {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  transition: opacity 0.75s ease;
+}
+
+.stage.active {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Stage 1: Intro Card
+   ========================================================================== */
+.intro-card {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  max-width: 440px;
+  width: 100%;
+  padding: 50px 36px;
+  border-radius: 28px;
+  background: rgba(18, 26, 48, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.45);
+}
+
+.intro-glow {
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 260px;
+  height: 180px;
+  background: radial-gradient(ellipse at center, rgba(246, 182, 194, 0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.postmark-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(233, 210, 166, 0.32);
+  background: rgba(233, 210, 166, 0.08);
+  margin-bottom: 22px;
+}
+
+.intro-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(2.15rem, 5vw, 2.95rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+
+.intro-subtitle {
+  font-size: 0.92rem;
+  color: var(--text-soft);
+  margin-bottom: 34px;
+}
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 182, 194, 0.48);
+  background: linear-gradient(135deg, rgba(246, 182, 194, 0.24), rgba(233, 210, 166, 0.16));
+  color: var(--text-light);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+
+.primary-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, rgba(246, 182, 194, 0.34), rgba(233, 210, 166, 0.28));
+  box-shadow: 0 16px 40px rgba(246, 182, 194, 0.22);
+}
+
+/* ==========================================================================
+   Stage 2: Lyrics & Billota Delivery Scene
+   ========================================================================== */
+#stage-delivery {
+  justify-content: flex-end;
+  padding: 0 0 64px 0;
+  overflow: hidden;
+}
+
+.lyric-stage {
+  position: absolute;
+  top: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 720px);
+  text-align: center;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.lyric-main {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.9rem, 4.8vw, 3.05rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  text-shadow: 0 4px 28px rgba(246, 182, 194, 0.35);
+  transition: opacity 0.45s ease, transform 0.45s ease, text-shadow 0.45s ease;
+}
+
+.lyric-main.highlight {
+  color: #ffe8ee;
+  text-shadow: 0 0 28px rgba(246, 182, 194, 0.9), 0 0 64px rgba(233, 210, 166, 0.45);
+  transform: scale(1.05);
+}
+
+.lyric-sub {
+  margin-top: 8px;
+  font-size: 0.94rem;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  color: var(--text-soft);
+  transition: opacity 0.45s ease;
+}
+
+.lyric-progress-track {
+  margin: 22px auto 0;
+  width: min(220px, 55vw);
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.lyric-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-blush), var(--accent-gold));
+  transition: width 0.2s linear;
+}
+
+.scene-viewport {
+  position: relative;
+  width: 100%;
+  height: 290px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.horizon-glow {
+  position: absolute;
+  bottom: 58px;
+  left: 0;
+  right: 0;
+  height: 190px;
+  background: radial-gradient(ellipse at 50% 100%, rgba(246, 182, 194, 0.18) 0%, rgba(61, 72, 110, 0) 70%);
+  pointer-events: none;
+}
+
+.snow-ground {
+  position: absolute;
+  bottom: 0;
+  left: -5%;
+  right: -5%;
+  height: 68px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50% 50% 0 0 / 28px 28px 0 0;
+  background: linear-gradient(180deg, rgba(232, 238, 250, 0.18) 0%, rgba(18, 25, 45, 0.92) 100%);
+}
+
+.billota-carrier {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 42px;
+  transform: translateX(-58vw);
+  will-change: transform;
+}
+
+.billota-shadow {
+  position: absolute;
+  bottom: 6px;
+  width: 168px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(10, 14, 26, 0.55) 0%, rgba(10, 14, 26, 0) 72%);
+  pointer-events: none;
+}
+
+.billota-svg {
+  width: 240px;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 8px 18px rgba(10, 14, 26, 0.3));
+}
+
+/* Anatomically locked Billota animations */
+.cat-body-group { transform-box: fill-box; transform-origin: center bottom; }
+.cat-tail { transform-origin: 64px 114px; }
+.cat-head { transform-origin: 158px 98px; }
+.leg-back-far { transform-origin: 86px 124px; }
+.leg-back-near { transform-origin: 80px 122px; }
+.leg-front-far { transform-origin: 148px 124px; }
+.leg-front-near { transform-origin: 140px 122px; }
+.cat-eyes { transform-origin: 184px 80px; animation: catBlink 4.6s infinite; }
+
+.billota-svg.walking .cat-body-group { animation: bodyBob 0.56s ease-in-out infinite; }
+.billota-svg.walking .cat-tail { animation: tailSway 1.12s ease-in-out infinite; }
+.billota-svg.walking .cat-head { animation: headNod 0.56s ease-in-out infinite; }
+.billota-svg.walking .leg-back-near,
+.billota-svg.walking .leg-front-far { animation: strideA 0.56s ease-in-out infinite; }
+.billota-svg.walking .leg-front-near,
+.billota-svg.walking .leg-back-far { animation: strideB 0.56s ease-in-out infinite; }
+
+.billota-svg.arrived .cat-body-group { animation: cozyBreath 2.8s ease-in-out infinite; }
+.billota-svg.arrived .cat-tail { animation: tailCurlIdle 2.8s ease-in-out infinite; }
+.billota-svg.arrived .leg { transform: rotate(0deg); transition: transform 0.4s ease; }
+.billota-svg.arrived #carried-envelope { opacity: 0; transition: opacity 0.25s ease; }
+
+@keyframes bodyBob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+@keyframes headNod { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(2deg); } }
+@keyframes strideA { 0%, 100% { transform: rotate(-15deg); } 50% { transform: rotate(15deg); } }
+@keyframes strideB { 0%, 100% { transform: rotate(15deg); } 50% { transform: rotate(-15deg); } }
+@keyframes tailSway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
+@keyframes tailCurlIdle { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(5deg); } }
+@keyframes cozyBreath { 0%, 100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(1.02) translateY(-1px); } }
+@keyframes catBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+
+.arrival-heart {
+  position: absolute;
+  top: -12px;
+  right: 26px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.arrival-heart.show {
+  animation: heartFloat 2.4s ease-out infinite;
+}
+
+@keyframes heartFloat {
+  0% { opacity: 0; transform: translateY(10px) scale(0.6); }
+  25% { opacity: 1; transform: translateY(-4px) scale(1.05); }
+  100% { opacity: 0; transform: translateY(-34px) scale(0.9); }
+}
+
+.delivered-envelope-btn {
+  position: absolute;
+  bottom: 4px;
+  right: -76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: 6;
+  animation: envDropIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes envDropIn {
+  0% { opacity: 0; transform: translate(-24px, -26px) scale(0.8) rotate(-12deg); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+
+.envelope-visual {
+  position: relative;
+  width: 96px;
+  height: 64px;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.38));
+  transition: transform 0.3s ease;
+}
+
+.delivered-envelope-btn:hover .envelope-visual { transform: translateY(-4px) scale(1.06); }
+
+.env-back { position: absolute; inset: 0; border-radius: 6px; background: #ede2cf; border: 1px solid #d5c5ab; }
+.env-front { position: absolute; inset: 0; border-radius: 6px; background-color: #f8f1e4; clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%); border: 1px solid #d5c5ab; }
+.env-flap { position: absolute; top: 0; left: 0; width: 100%; height: 62%; background: #fffaf0; clip-path: polygon(0 0, 100% 0, 50% 100%); border-top: 1px solid #d5c5ab; transform-origin: top center; transition: transform 0.55s ease; z-index: 2; }
+.delivered-envelope-btn.opening .env-flap { transform: rotateX(180deg); }
+
+.wax-seal {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--seal-crimson-bright), var(--seal-crimson));
+  box-shadow: 0 3px 10px rgba(158, 42, 59, 0.55);
+  display: grid;
+  place-items: center;
+  z-index: 3;
+  animation: sealPulse 2s ease-in-out infinite;
+}
+
+.wax-seal span { font-family: "Cormorant Garamond", serif; font-size: 0.9rem; font-weight: 600; color: #f8e5d8; }
+
+@keyframes sealPulse {
+  0%, 100% { box-shadow: 0 3px 10px rgba(196, 59, 78, 0.55), 0 0 0 0 rgba(246, 182, 194, 0.5); }
+  50% { box-shadow: 0 3px 14px rgba(196, 59, 78, 0.75), 0 0 0 10px rgba(246, 182, 194, 0); }
+}
+
+.tap-hint {
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  color: var(--accent-gold);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+
+.skip-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 24px;
+  background: none;
+  border: none;
+  color: rgba(244, 241, 234, 0.45);
+  font-family: inherit;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  z-index: 10;
+  transition: color 0.2s ease;
+}
+
+.skip-btn:hover { color: var(--text-light); }
+
+/* ==========================================================================
+   Stage 3: The Letter (Warm Heirloom Parchment)
+   ========================================================================== */
+#stage-letter { padding: 64px 20px 80px; justify-content: flex-start; }
+
+.letter-paper {
+  width: min(100%, 660px);
+  padding: clamp(32px, 6vw, 58px) clamp(26px, 6vw, 56px);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at top right, rgba(233, 210, 166, 0.16), transparent 45%),
+    linear-gradient(180deg, var(--paper-cream) 0%, #f5ecdc 100%);
+  color: var(--ink-primary);
+  border: 1px solid var(--paper-edge);
+  box-shadow: 0 32px 90px rgba(6, 10, 22, 0.55), 0 2px 0 rgba(255, 255, 255, 0.6) inset;
+  animation: letterRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes letterRise {
+  0% { opacity: 0; transform: translateY(28px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.letter-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid rgba(42, 36, 33, 0.1); margin-bottom: 30px; }
+.letter-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); }
+.airmail-stamp { display: flex; flex-direction: column; align-items: center; padding: 6px 12px; border: 1.5px dashed rgba(158, 42, 59, 0.45); border-radius: 6px; transform: rotate(3deg); color: var(--seal-crimson); font-size: 0.64rem; letter-spacing: 0.1em; }
+.airmail-stamp strong { font-size: 0.72rem; margin-top: 2px; }
+.letter-greeting { font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(1.7rem, 3.8vw, 2.2rem); font-weight: 600; color: var(--ink-primary); margin-bottom: 22px; }
+.letter-body { font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(1.16rem, 2.3vw, 1.28rem); line-height: 1.78; color: #2f2824; }
+.letter-body p + p { margin-top: 18px; }
+.letter-closer { font-weight: 600; color: var(--seal-crimson); margin-top: 26px !important; }
+.math-note { font-style: italic; font-weight: 500; color: var(--ink-muted); }
+.letter-footer { margin-top: 38px; padding-top: 24px; border-top: 1px solid rgba(42, 36, 33, 0.1); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.signature { font-family: "Caveat", cursive; font-size: 1.9rem; font-weight: 600; color: var(--ink-primary); }
+.ghost-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(42, 36, 33, 0.2); background: transparent; color: var(--ink-muted); font-family: "Plus Jakarta Sans", sans-serif; font-size: 0.78rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; }
+.ghost-btn:hover { border-color: var(--seal-crimson); color: var(--seal-crimson); background: rgba(158, 42, 59, 0.05); }
+
+@media (max-width: 600px) {
+  .delivered-envelope-btn { right: -24px; bottom: -18px; }
+  .billota-svg { width: 205px; }
+}
