@@ -61,8 +61,14 @@
 
     <!-- Ground Horizon & Billota Scene -->
     <div class="scene-viewport">
-      <div class="horizon-glow"></div>
+      <div class="horizon-glow" id="horizon-glow"></div>
+      <!-- Distant Pine Silhouettes -->
+      <svg class="pine-silhouette" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,120 L0,90 L30,50 L60,90 L90,40 L125,90 L165,65 L200,95 L260,100 L310,60 L340,95 L420,105 L780,105 L840,70 L875,100 L930,45 L970,92 L1015,60 L1055,95 L1100,40 L1145,90 L1200,55 L1200,120 Z" fill="rgba(16, 22, 42, 0.72)"/>
+      </svg>
       <div class="snow-ground"></div>
+      <!-- Billota's Fading Pawprints Layer -->
+      <div id="pawprints-layer" class="pawprints-layer" aria-hidden="true"></div>
 
       <!-- Billota Carrier Wrapper (starts visible on-screen & glides smoothly to center) -->
       <div id="billota-carrier" class="billota-carrier">
