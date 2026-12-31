@@ -474,3 +474,45 @@ letterParagraphs.forEach((p, idx) => {
   p.style.transitionDelay = `${Math.min(idx * 90, 450)}ms`;
   revealObserver.observe(p);
 });
+
+/* ==========================================================================
+   Passcode Gate Logic (Windows 95 Fake-Out + Instant Audio Unlock)
+   ========================================================================== */
+const passcodeGate = document.getElementById("passcode-gate");
+const win95Window = document.getElementById("win95-window");
+const passcodeInput = document.getElementById("passcode-input");
+const passcodeSubmit = document.getElementById("passcode-submit");
+const passcodeError = document.getElementById("passcode-error");
+
+function checkPasscode() {
+  const val = passcodeInput.value;
+  if (val === "Sheisafairy") {
+    passcodeError.textContent = "";
+
+    // Trigger Spring Day audio immediately on this user gesture
+    const audioEl = document.querySelector("audio");
+    if (audioEl) {
+      audioEl.play().catch(() => {});
+    }
+
+    // If there's an existing intro start button, auto-click it to skip right into the scene
+    const introBtn = document.getElementById("start-btn") || document.querySelector(".intro-btn");
+    if (introBtn) introBtn.click();
+
+    passcodeGate.classList.add("unlocked");
+    setTimeout(() => passcodeGate.remove(), 1150);
+  } else {
+    passcodeError.textContent = "ERROR: Invalid key. Try again.";
+    win95Window.classList.remove("shake");
+    void win95Window.offsetWidth;
+    win95Window.classList.add("shake");
+    passcodeInput.select();
+  }
+}
+
+if (passcodeGate && passcodeInput && passcodeSubmit) {
+  passcodeSubmit.addEventListener("click", checkPasscode);
+  passcodeInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") checkPasscode();
+  });
+}
