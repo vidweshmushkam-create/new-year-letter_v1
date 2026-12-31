@@ -10,6 +10,35 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <!-- Passcode Gate (Retro Windows 95 Error Fake-Out) -->
+  <div id="passcode-gate" class="passcode-gate">
+    <div class="win95-window" id="win95-window">
+      <div class="win95-titlebar">
+        <span>VERIFY_USER.EXE</span>
+        <span class="win95-close" aria-hidden="true">×</span>
+      </div>
+      <div class="win95-body">
+        <div class="win95-row">
+          <div class="win95-icon" aria-hidden="true">!</div>
+          <p class="win95-prompt">I wanna flyy?</p>
+        </div>
+        <div class="win95-input-wrap">
+          <input
+            type="text"
+            id="passcode-input"
+            class="win95-input"
+            placeholder="Enter response..."
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+          />
+          <button id="passcode-submit" class="win95-btn" type="button">OK</button>
+        </div>
+        <p class="win95-hint">First letter capital · No spaces · No special characters</p>
+        <p id="passcode-error" class="win95-error" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
   <!-- Atmospheric Winter Night Sky, Aurora & Snow Canvas -->
   <canvas id="sky-canvas" aria-hidden="true"></canvas>
 
