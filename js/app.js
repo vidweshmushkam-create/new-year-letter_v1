@@ -516,3 +516,73 @@ if (passcodeGate && passcodeInput && passcodeSubmit) {
     if (e.key === "Enter") checkPasscode();
   });
 }
+
+/* ==========================================================================
+   Passcode Gate -> Cinematic Start Curtain -> Soft Audio Fade-In
+   ========================================================================== */
+const passcodeGate = document.getElementById("passcode-gate");
+const win95Window = document.getElementById("win95-window");
+const passcodeInput = document.getElementById("passcode-input");
+const passcodeSubmit = document.getElementById("passcode-submit");
+const passcodeError = document.getElementById("passcode-error");
+
+const startCurtain = document.getElementById("start-curtain");
+const curtainBeginBtn = document.getElementById("curtain-begin-btn");
+
+function fadeInAudio(audioEl, targetVolume = 0.85, durationMs = 2600) {
+  if (!audioEl) return;
+  audioEl.volume = 0;
+  audioEl.play().catch(() => {});
+
+  const startTime = performance.now();
+  function step(now) {
+    const progress = Math.min((now - startTime) / durationMs, 1);
+    audioEl.volume = progress * targetVolume;
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function checkPasscode() {
+  const val = passcodeInput.value;
+  if (val === "Sheisafairy") {
+    passcodeError.textContent = "";
+    passcodeGate.classList.add("unlocked");
+
+    // Gently reveal the glass start curtain instead of jumping straight into audio
+    setTimeout(() => {
+      if (startCurtain) startCurtain.classList.add("visible");
+    }, 350);
+
+    setTimeout(() => passcodeGate.remove(), 1150);
+  } else {
+    passcodeError.textContent = "ERROR: Invalid key. Try again.";
+    win95Window.classList.remove("shake");
+    void win95Window.offsetWidth;
+    win95Window.classList.add("shake");
+    passcodeInput.select();
+  }
+}
+
+if (passcodeGate && passcodeInput && passcodeSubmit) {
+  passcodeSubmit.addEventListener("click", checkPasscode);
+  passcodeInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") checkPasscode();
+  });
+}
+
+if (curtainBeginBtn && startCurtain) {
+  curtainBeginBtn.addEventListener("click", () => {
+    // Smoothly fade in Spring Day
+    const audioEl = document.querySelector("audio");
+    fadeInAudio(audioEl, 0.85, 2600);
+
+    // Trigger any existing hidden intro start button if your app still uses one
+    const introBtn = document.getElementById("start-btn") || document.querySelector(".intro-btn");
+    if (introBtn) introBtn.click();
+
+    // Dissolve the curtain into the night sky and Billota
+    startCurtain.classList.add("dismissed");
+    setTimeout(() => startCurtain.remove(), 1650);
+  });
+}
