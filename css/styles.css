@@ -839,3 +839,144 @@ body {
 .win95-window.shake {
   animation: gateShake 0.35s ease;
 }
+
+/* ==========================================================================
+   Cinematic Start Curtain (Post-Passcode Breath + Soft Fade-In)
+   ========================================================================== */
+.start-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 40%, rgba(22, 30, 56, 0.72) 0%, rgba(9, 13, 26, 0.92) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.4s ease, visibility 1.4s ease;
+}
+
+.start-curtain.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.start-curtain.dismissed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 1.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.6s ease;
+}
+
+.curtain-card {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+  padding: 44px 30px 38px;
+  border-radius: 26px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(233, 210, 166, 0.24);
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transform: translateY(18px) scale(0.97);
+  opacity: 0;
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.2s ease;
+}
+
+.start-curtain.visible .curtain-card {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.curtain-sparkle {
+  font-size: 1.2rem;
+  color: #e9d2a6;
+  margin-bottom: 14px;
+  animation: gentleTwinkle 3.2s ease-in-out infinite;
+}
+
+@keyframes gentleTwinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50%      { opacity: 1; transform: scale(1.12); }
+}
+
+.curtain-kicker {
+  margin: 0 0 10px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(233, 210, 166, 0.78);
+}
+
+.curtain-title {
+  margin: 0 0 10px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 2.7rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: #f4f1ea;
+  text-shadow: 0 4px 24px rgba(233, 210, 166, 0.25);
+}
+
+.curtain-sub {
+  margin: 0 0 28px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: rgba(244, 241, 234, 0.56);
+}
+
+.curtain-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(233, 210, 166, 0.48);
+  background: rgba(233, 210, 166, 0.14);
+  color: #f4f1ea;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.curtain-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.22) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: btnShimmer 3.6s ease-in-out infinite;
+}
+
+@keyframes btnShimmer {
+  0%, 60% { transform: translateX(-100%); }
+  100%    { transform: translateX(100%); }
+}
+
+.curtain-btn:hover {
+  background: rgba(233, 210, 166, 0.26);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(233, 210, 166, 0.2);
+}
+
+.curtain-btn .btn-arrow {
+  transition: transform 0.3s ease;
+}
+
+.curtain-btn:hover .btn-arrow {
+  transform: translateX(3px);
+}
