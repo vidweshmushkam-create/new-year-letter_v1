@@ -310,5 +310,59 @@
   <audio id="audio-life-goes-on" preload="auto" loop src="assets/audio/life-goes-on-instrumental.mp3"></audio>
 
   <script src="js/app.js"></script>
+  <script>
+    (() => {
+      const gate = document.getElementById("passcode-gate");
+      const win = document.getElementById("win95-window");
+      const input = document.getElementById("passcode-input");
+      const submit = document.getElementById("passcode-submit");
+      const err = document.getElementById("passcode-error");
+      const curtain = document.getElementById("start-curtain");
+      const beginBtn = document.getElementById("curtain-begin-btn");
+
+      function fadeInAudio(audioEl, targetVolume = 0.85, durationMs = 2600) {
+        if (!audioEl) return;
+        audioEl.volume = 0;
+        audioEl.play().catch(() => {});
+        const start = performance.now();
+        function step(now) {
+          const p = Math.min((now - start) / durationMs, 1);
+          audioEl.volume = p * targetVolume;
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function verify() {
+        if ((input?.value || "").trim() === "Sheisafairy") {
+          if (err) err.textContent = "";
+          gate?.classList.add("unlocked");
+          setTimeout(() => curtain?.classList.add("visible"), 350);
+          setTimeout(() => gate?.remove(), 1150);
+        } else {
+          if (err) err.textContent = "ERROR: Invalid key. Try again.";
+          if (win) {
+            win.classList.remove("shake");
+            void win.offsetWidth;
+            win.classList.add("shake");
+          }
+          input?.select();
+        }
+      }
+
+      submit?.addEventListener("click", verify);
+      input?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") verify();
+      });
+
+      beginBtn?.addEventListener("click", () => {
+        fadeInAudio(document.querySelector("audio"), 0.85, 2600);
+        const introBtn = document.getElementById("start-btn") || document.querySelector(".intro-btn");
+        if (introBtn) introBtn.click();
+        curtain?.classList.add("dismissed");
+        setTimeout(() => curtain?.remove(), 1650);
+      });
+    })();
+  </script>
 </body>
 </html>
