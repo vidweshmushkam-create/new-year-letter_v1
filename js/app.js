@@ -361,3 +361,116 @@ replayBtn.addEventListener("click", () => {
     startDelivery();
   }, 380);
 });
+
+/* ==========================================================================
+   v5 Studio Enhancements: Aurora, Pawprints, Seal Burst, Scroll Reveal & 2027
+   ========================================================================== */
+const horizonGlow = document.getElementById("horizon-glow");
+const pawprintsLayer = document.getElementById("pawprints-layer");
+
+// 1. Activate gentle breathing horizon glow
+if (horizonGlow) horizonGlow.classList.add("pulse");
+
+// 2. Subtle midnight aurora ribbon on the existing canvas
+let auroraPhase = 0;
+function drawAuroraLayer() {
+  auroraPhase += 0.004;
+  ctx.save();
+  const grad = ctx.createLinearGradient(0, canvas.height * 0.08, canvas.width, canvas.height * 0.42);
+  grad.addColorStop(0, "rgba(102, 132, 212, 0.0)");
+  grad.addColorStop(0.32, "rgba(108, 178, 198, 0.07)");
+  grad.addColorStop(0.62, "rgba(246, 182, 194, 0.08)");
+  grad.addColorStop(1, "rgba(102, 132, 212, 0.0)");
+
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(0, canvas.height * 0.25);
+  for (let x = 0; x <= canvas.width; x += 60) {
+    const y = canvas.height * 0.22
+      + Math.sin(x * 0.003 + auroraPhase) * 26
+      + Math.cos(x * 0.005 - auroraPhase * 0.8) * 14;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(canvas.width, canvas.height * 0.48);
+  ctx.lineTo(0, canvas.height * 0.48);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// Inject aurora into the animation frame loop without editing renderSky()
+(function loopAurora() {
+  drawAuroraLayer();
+  requestAnimationFrame(loopAurora);
+})();
+
+// 3. Leave soft fading pawprints behind Billota while walking
+let lastPawTime = 0;
+function spawnPawprint() {
+  if (!pawprintsLayer || arrived || stageDelivery.classList.contains("hidden")) return;
+  const now = performance.now();
+  if (now - lastPawTime < 460) return;
+  lastPawTime = now;
+
+  const rect = billotaCarrier.getBoundingClientRect();
+  const paw = document.createElement("div");
+  paw.className = "pawprint";
+  paw.style.left = `${rect.left + rect.width * 0.36}px`;
+  pawprintsLayer.appendChild(paw);
+  setTimeout(() => paw.remove(), 4300);
+}
+setInterval(spawnPawprint, 140);
+
+// 4. Wax-seal cherry blossom burst when opening the envelope
+function launchSealBurst(originEl) {
+  const rect = originEl.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const colors = ["#f6b6c2", "#e9d2a6", "#f4f1ea", "#d46a7e"];
+
+  for (let i = 0; i < 26; i++) {
+    const el = document.createElement("div");
+    el.className = "burst-petal";
+    const size = 6 + Math.random() * 8;
+    el.style.width = `${size}px`;
+    el.style.height = `${size * 0.65}px`;
+    el.style.background = colors[i % colors.length];
+    el.style.left = `${cx}px`;
+    el.style.top = `${cy}px`;
+    document.body.appendChild(el);
+
+    const angle = (Math.PI * 2 * i) / 26 + (Math.random() - 0.5) * 0.3;
+    const dist = 70 + Math.random() * 140;
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist - 40;
+
+    el.animate([
+      { transform: "translate(0, 0) rotate(0deg) scale(1)", opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${Math.random() * 360}deg) scale(0.4)`, opacity: 0 }
+    ], {
+      duration: 950 + Math.random() * 450,
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      fill: "forwards"
+    });
+
+    setTimeout(() => el.remove(), 1450);
+  }
+}
+
+deliveredEnvelopeBtn.addEventListener("click", () => launchSealBurst(deliveredEnvelopeBtn));
+
+// 5. Staggered scroll-reveal for the letter paragraphs
+const letterParagraphs = document.querySelectorAll(".letter-body p");
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("revealed");
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+letterParagraphs.forEach((p, idx) => {
+  p.style.transitionDelay = `${Math.min(idx * 90, 450)}ms`;
+  revealObserver.observe(p);
+});
